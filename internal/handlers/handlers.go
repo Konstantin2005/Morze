@@ -17,9 +17,9 @@ func IndexHandler(w http.ResponseWriter, r *http.Request) {
 // UploadHandler обрабатывает загрузку файла и конвертирует его содержимое
 func UploadHandler(w http.ResponseWriter, r *http.Request) {
 
-	file, header, err := r.FormFile("file")
+	file, header, err := r.FormFile("myFile")
 	if err != nil {
-		http.Error(w, "Ошибка при получении файлаfffffffffffffffffffffffffffffffffffffffffffffffffff: "+err.Error(), http.StatusInternalServerError)
+		http.Error(w, "Ошибка при получении файла: "+err.Error(), http.StatusInternalServerError)
 		return
 	}
 	defer file.Close()
