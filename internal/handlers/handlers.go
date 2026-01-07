@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"io"
+	"mime/multipart"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -16,6 +17,30 @@ func IndexHandler(w http.ResponseWriter, r *http.Request) {
 
 // UploadHandler обрабатывает загрузку файла и конвертирует его содержимое
 func UploadHandler(w http.ResponseWriter, r *http.Request) {
+
+	err := r.ParseMultipartForm(10 << 20)
+	if err != nil {
+		http.Error(w, "Ошибка парсинга формы: "+err.Error(), http.StatusBadRequest)
+		return
+	}
+	var file multipart.File
+	var found bool
+	for _, files := range r.MultipartForm.File {
+		if len(files) > 0 {
+			file, err = files[0].Open()
+			if err != nil {
+				http.Error(w, "Ошибка открытия файла: "+err.Error(), http.StatusInternalServerError)
+				return
+			}
+			found = true
+			break
+		}
+	}
+
+	if !found {
+		http.Error(w, "Файл не найден в запросе", http.StatusBadRequest)
+		return
+	}
 
 	file, header, err := r.FormFile("file")
 	if err != nil {
